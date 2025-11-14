@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>电梯配件售卖信息查询系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px;
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6491 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+        .content {
+            padding: 20px 15px;
+        }
+        .search-section {
+            margin-bottom: 20px;
+        }
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 2px solid #e1e5eb;
+            border-radius: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            -webkit-appearance: none;
+        }
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 2px 10px rgba(52, 152, 219, 0.2);
+        }
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e1e5eb;
+            border-top: none;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 0 0 8px 8px;
+        }
+        .dropdown-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        .dropdown-item:hover, .dropdown-item.active {
+            background-color: #f0f7ff;
+        }
+        .result-section {
+            background-color: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 100px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .result-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            border-left: 4px solid #3498db;
+        }
+        .selling-info {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        .price {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 18px;
+            align-self: flex-end;
+        }
+        .no-result {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 25px;
+            font-size: 15px;
+        }
+        .instructions {
+            background-color: #e8f4fd;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 25px;
+            font-size: 13px;
+            color: #2c3e50;
+            border-left: 4px solid #3498db;
+        }
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #3498db;
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+        }
+        .instructions h3:before {
+            content: "💡";
+            margin-right: 8px;
+        }
+        .instructions ul {
+            padding-left: 18px;
+        }
+        .instructions li {
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+        .footer {
+            text-align: center;
+            padding: 15px;
+            color: #7f8c8d;
+            font-size: 13px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* 手机特定优化 */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                border-radius: 8px;
+            }
+            .header {
+                padding: 15px 10px;
+            }
+            h1 {
+                font-size: 20px;
+            }
+            .content {
+                padding: 15px 10px;
+            }
+            input {
+                padding: 12px 14px;
+                font-size: 16px; /* 防止iOS缩放 */
+            }
+            .dropdown-item {
+                padding: 14px 16px; /* 增加触摸区域 */
+            }
+            .result-section {
+                padding: 15px;
+            }
+            .result-item {
+                padding: 12px;
+            }
+            .selling-info {
+                font-size: 14px;
+            }
+            .price {
+                font-size: 16px;
+            }
+        }
+        
+        /* 防止iOS输入框样式问题 */
+        input[type="text"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>电梯配件售卖信息查询系统</h1>
+            <div class="subtitle">输入售卖信息的前几个字即可快速查询对应单价</div>
+        </div>
+        
+        <div class="content">
+            <div class="search-section">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="请输入售卖信息的前几个字...">
+                    <div class="dropdown" id="dropdown"></div>
+                </div>
+            </div>
+            
+            <div class="result-section" id="resultSection">
+                <div class="no-result">请在上方输入售卖信息的前几个字进行查询</div>
+            </div>
+            
+            <div class="instructions">
+                <h3>使用说明</h3>
+                <ul>
+                    <li>在输入框中输入售卖信息的前几个字，系统会自动匹配并显示相关选项</li>
+                    <li>点击下拉选项后，系统会显示对应的售卖信息和单价</li>
+                    <li>当前系统包含890条电梯配件售卖信息</li>
+                    <li>手机端使用体验已优化</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer">
+            &copy; 2023 电梯配件售卖信息查询系统 | 数据总量: 890条
+        </div>
+    </div>
+
+    <script>
+        // 数据来源于您提供的Excel表格
+        const sellingData = [
+            { sellingInfo: "西继电梯外呼显示板SM5000-04A两块237.5元", price: "118.75" },
+            { sellingInfo: "永大电梯外呼板DD013625五块900元", price: "180" },
+            { sellingInfo: "东芝电梯控制板uce4-90l3一块110元", price: "110" },
+            { sellingInfo: "奥的斯电梯门机控制板DMS-MBO-RA2.5一块1144元", price: "1144" },
+            { sellingInfo: "康力插件板KLB-MAD-01A一块650元", price: "650" },
+            { sellingInfo: "康力电梯主板KLB-MCD1-01A一块1900元", price: "1900" },
+            { sellingInfo: "星玛电梯轿厢通讯板dpb-100a一块85.5", price: "85.5" },
+            { sellingInfo: "迅达电源盒CP E SNT 150W 26V两个560元", price: "280" },
+            { sellingInfo: "奥的斯电梯蓝色外呼液晶显示器单梯STN430-V3.2两块126.34元", price: "63.17" },
+            { sellingInfo: "新时达封星板OT-02一块57元", price: "57" },
+            { sellingInfo: "三洋电梯 seagaze外呼显示板一块149.6元", price: "149.6" },
+            { sellingInfo: "日立电梯控制板HAA2132A带电池三块450元", price: "150" },
+            { sellingInfo: "奥的斯电梯驱动板ABA26800XU2两块1976.04元", price: "988.02" },
+            { sellingInfo: "日立电梯IC卡RS485控制器SCL-TB2一块520元", price: "520" },
+            { sellingInfo: "日立电梯扩展板RS-E板65000426-V11一块100元", price: "100" },
+            { sellingInfo: "西继迅达电梯主板SCH5600-V3一块2300元", price: "2300" },
+            { sellingInfo: "三菱电梯外呼显示板P366718B000G01一块149.6元", price: "149.6" },
+            { sellingInfo: "日立电梯控制板HAA2132A一块70.4元", price: "70.4" },
+            { sellingInfo: "通力电梯变频器KDL16R 22A一个5500元", price: "5500" },
+            { sellingInfo: "通力电梯曳引轮MX10全新一个7500元", price: "7500" },
+            { sellingInfo: "通力电梯曳引轮MX10翻新一个5800元", price: "5800" },
+            { sellingInfo: "康力电梯液晶显示板KLL-DV20C一块102.6元", price: "102.6" },
+            { sellingInfo: "永日电梯外呼显示板MCTC-HCB-YE一块136元", price: "136" },
+            { sellingInfo: "日立电梯控制板HAA2132a带电池两块300元", price: "150" },
+            { sellingInfo: "奥的斯电梯电阻门机板BRDS一块184.8元", price: "184.8" },
+            { sellingInfo: "三菱电梯外呼显示板P366727B000G02一块197.01元", price: "197.01" },
+            { sellingInfo: "三菱电梯外呼显示板P366718B000G01两块299.2元", price: "149.6" },
+            { sellingInfo: "日立电梯应急操作板IP-B-R板65000474-V11一块600元", price: "600" },
+            { sellingInfo: "三菱电梯接口板P203713B000G12一块350元", price: "350" },
+            { sellingInfo: "通力电梯无机房控制板KM763600G02一块360.2元", price: "360.2" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N11717一块130.5元", price: "130.5" },
+            { sellingInfo: "永大电梯应急电源板SW36-3TAC REV05两块283.1元", price: "141.55" },
+            { sellingInfo: "东芝电梯LED-500R外呼面板一块149.8元", price: "149.8" },
+            { sellingInfo: "康力电梯外呼显示板KLL-DV20C一块102.6元", price: "102.6" },
+            { sellingInfo: "迅达电梯井道编码器ACGSI3R2-000-1-R 59501003一个3480元", price: "3480" },
+            { sellingInfo: "薇卖申龙一体机变频器底座SSL-7000-4011-DO一个2150元", price: "2150" },
+            { sellingInfo: "通力电梯无机房控制板KM763600G01一块373.5元", price: "373.5" },
+            { sellingInfo: "英威腾电梯接口板NICE-YJF-KZG-V6.1一块600元", price: "600" },
+            { sellingInfo: "奥的斯电梯再平层板LVCT1一块114.4元", price: "114.4" },
+            { sellingInfo: "永大厢通讯板DD007644一块327.5元", price: "327.5" },
+            { sellingInfo: "迅达3300限速器59344957一个551元", price: "551" },
+            { sellingInfo: "奥的斯轿厢副机XAA25302P5两个90元", price: "45" },
+            { sellingInfo: "康力电梯液晶外呼显示板KLL-DV20C一块102.6元", price: "102.6" },
+            { sellingInfo: "奥的斯电梯地址板ya4n25153四块140.8元", price: "35.2" },
+            { sellingInfo: "轿厢内呼显示板CZX-BCD一块70元", price: "70" },
+            { sellingInfo: "迅达电梯操纵箱按钮板57635651两块260", price: "130" },
+            { sellingInfo: "通力电梯外呼km51410416g21三套1183元", price: "394.3333333" },
+            { sellingInfo: "贝斯特电梯外呼显示板a3n17857一块103.5", price: "103.5" },
+            { sellingInfo: "奥的斯电梯再平层板lvct1一块114.4元", price: "114.4" },
+            { sellingInfo: "三菱电梯外呼显示板P366715B000G02两块360元", price: "180" },
+            { sellingInfo: "三菱电梯通讯板lhd-620b一块297元", price: "297" },
+            { sellingInfo: "三菱电梯接触器sd-n35两个360元", price: "180" },
+            { sellingInfo: "三菱电梯驱动板加模块P203774B000G01一块792元", price: "792" },
+            { sellingInfo: "默纳克电梯液晶外呼显示板MCTC-HCB-U1一块88元", price: "88" },
+            { sellingInfo: "三菱电梯显示板P366716B000G02一块120元", price: "120" },
+            { sellingInfo: "宝马电梯显示板NSHM-501B两块480元", price: "240" },
+            { sellingInfo: "三菱电梯无机房电源板KCR-965A一块80元", price: "80" },
+            { sellingInfo: "通力电梯变频器KDL16R 22A一个3850元", price: "3850" },
+            { sellingInfo: "通力电梯MX10轴承一套1100元", price: "1100" },
+            { sellingInfo: "快意电梯主板CLTRL80一块930元", price: "930" },
+            { sellingInfo: "三菱电梯旁路板一块129.36元", price: "129.36" },
+            { sellingInfo: "永大电梯应急电源板SW36-3TAC REV05一块141.55元", price: "141.55" },
+            { sellingInfo: "默纳克电梯液晶外呼显示板MCTC-HCB-U1一块88元", price: "88" },
+            { sellingInfo: "康力电梯配件KLL-DV20C两块205.2元", price: "102.6" },
+            { sellingInfo: "松下电梯门机变频器AAD03010D一个332.5元", price: "332.5" },
+            { sellingInfo: "上海现代接口板CCB-3 204C2348 H24一块400元", price: "400" },
+            { sellingInfo: "默纳克电梯显示板MCTC-HCB-U1两块176元", price: "88" },
+            { sellingInfo: "三菱电梯外呼显示板P366718B000G01两块299.2元", price: "149.6" },
+            { sellingInfo: "通力电梯控制板KM763600G02一块365.2元", price: "365.2" },
+            { sellingInfo: "日立电梯门机板SF2-DSC-1200一块700元", price: "700" },
+            { sellingInfo: "奥的斯电梯主板GAA26800LC1一块1350元", price: "1350" },
+            { sellingInfo: "永大电梯通讯板DD003714一块361元", price: "361" },
+            { sellingInfo: "康力电梯显示板kll-dv20c三块307.8元", price: "102.6" },
+            { sellingInfo: "星玛电梯井道通讯板dhg-161 一块76元", price: "76" },
+            { sellingInfo: "奥的斯电梯显示板nba20307aaa01一块139.04元", price: "139.04" },
+            { sellingInfo: "林肯电梯奔克系统控制柜转换板s23330一块600元", price: "600" },
+            { sellingInfo: "奥的斯电梯再平层板lvct1一块114.4元", price: "114.4" },
+            { sellingInfo: "奥的斯电梯通讯板ya4n25153两块70.4元", price: "35.2" },
+            { sellingInfo: "默纳克电梯外呼板MCTC-HCB-R1一块60元运费20元", price: "80" },
+            { sellingInfo: "三菱电梯主板P203721b001g46一块3000元", price: "3000" },
+            { sellingInfo: "默纳克电梯显示板mctc-hcb-u1三块270元", price: "90" },
+            { sellingInfo: "奥的斯电梯点阵显示板ya3n44123三块513元", price: "171" },
+            { sellingInfo: "三菱电梯模块7mbp75ra120-04拆机一块396元", price: "396" },
+            { sellingInfo: "申龙电梯一体机变频器slin7000-axSSL-7000-4007DO拆机一套3", price: "3000" },
+            { sellingInfo: "三菱电梯门机板ZDOR-141A一块1524元", price: "1524" },
+            { sellingInfo: "三菱电梯模块7mbp150ra120-05一块1680元", price: "1680" },
+            { sellingInfo: "东芝电梯驱动板pu-100一块540元", price: "540" },
+            { sellingInfo: "默纳克电梯外呼显示板mctc-hcb-r1一块64.35元", price: "64.35" },
+            { sellingInfo: "永日电梯显示板mctc-hcb-yf一块135.59元", price: "135.59" },
+            { sellingInfo: "新时达一体机变频器as380 4t07p5 7.5kw底座一个拆机1200元", price: "1200" },
+            { sellingInfo: "通力电梯变频器kdl16r 22a拆机一个4500元", price: "4500" },
+            { sellingInfo: "永大电梯驱动板dc006482一块500元", price: "500" },
+            { sellingInfo: "通力电梯显示板km863210g02一块68元", price: "68" },
+            { sellingInfo: "奥的斯电梯通讯板ya4n25153一块35元", price: "35" },
+            { sellingInfo: "奥的斯电梯轿内显示板daa25140npd202一块300元", price: "300" },
+            { sellingInfo: "奥的斯电梯通讯板dba26800j1一块230元", price: "230" },
+            { sellingInfo: "奥的斯电梯终端吸收板daa26801c1一块35元", price: "35" },
+            { sellingInfo: "广日电梯外呼显示板gr-04-vra一块120元", price: "120" },
+            { sellingInfo: "江南嘉捷电梯主板GRIS-MCB-D2拆机一块1300元", price: "1300" },
+            { sellingInfo: "沈阳蓝光轿内扩展板 BL2000-CEB-V2.0一块29.4元", price: "29.4" },
+            { sellingInfo: "三菱主机编码器47HB13Z12D50H8-35 Z65AC-018全新一块950元", price: "950" },
+            { sellingInfo: "奥的斯电梯再平层板LVCT2两块228.8元", price: "114.4" },
+            { sellingInfo: "三菱电梯外呼显示板P366705B000G02两块110元", price: "55" },
+            { sellingInfo: "迅达电梯井道编码器ACGSI2-000-159341703全新一块3500元", price: "3500" },
+            { sellingInfo: "默纳克电梯外呼板MCTC-HCB-R1一块60元", price: "60" },
+            { sellingInfo: "奥的斯电梯再平层板LVCT１一块114.4元", price: "114.4" },
+            { sellingInfo: "奥的斯电梯轿顶继电器板HAA26800AH2一块195元", price: "195" },
+            { sellingInfo: "星玛电梯井道通讯板DHG-161全新19块1710元", price: "90" },
+            { sellingInfo: "三菱电梯群控板KCC-704B一块1000元", price: "1000" },
+            { sellingInfo: "星玛电梯轿厢通讯板DPB-101两块480元", price: "240" },
+            { sellingInfo: "迅达电梯操作箱按钮板57635651四块528元", price: "132" },
+            { sellingInfo: "宝马电梯显示板NSHM-501B两块480元", price: "240" },
+            { sellingInfo: "三菱电梯门机板P203715B000G12一块2400元同芯元", price: "2400" },
+            { sellingInfo: "永大电梯外呼显示板DD010752两块480元", price: "240" },
+            { sellingInfo: "三菱电梯外呼显示板P366716B000G02一块95元", price: "95" },
+            { sellingInfo: "艾默生电梯变频器TD3200-2S0002D 0.2KW一块880元", price: "880" },
+            { sellingInfo: "默纳克电梯轿顶通讯板MCTC-CTB-H5一块550元", price: "550" },
+            { sellingInfo: "艾默生电梯变频器TD3200-2S0002D 0.2KW一块850元", price: "850" },
+            { sellingInfo: "默纳克电梯显示板MCTC-HCB-U1一块88元", price: "88" },
+            { sellingInfo: "新时达主板SM-01-F 一块450元", price: "450" },
+            { sellingInfo: "新时达电梯外呼显示板SM-04-VRE一块60元", price: "60" },
+            { sellingInfo: "西继迅达电梯主板SCH5600拆机九新一块2150元", price: "2150" },
+            { sellingInfo: "奥的斯电梯轿顶继电器板HAA26800AH2一块195元", price: "195" },
+            { sellingInfo: "永大电梯应急电源板SW36-3TAC REV05一块149元", price: "149" },
+            { sellingInfo: "三菱电梯电容HICON FXA 3900MFD400VDC四个330元", price: "82.5" },
+            { sellingInfo: "奥的斯电梯轿内点阵显示板A3N23720一块190元", price: "190" },
+            { sellingInfo: "奥的斯电梯地址板YA4N25153四块144元", price: "36" },
+            { sellingInfo: "三菱电梯显示板LHH-114B两块500.4元", price: "250.2" },
+            { sellingInfo: "三菱电梯开关电源RT-2-522/GF两块320元", price: "160" },
+            { sellingInfo: "默纳克电梯显示板MCTC-HCB-U1一块88元", price: "88" },
+            { sellingInfo: "三菱电梯显示板P366727B000G02一块220元", price: "220" },
+            { sellingInfo: "三菱电梯显示板LHD-730A G21一块685元", price: "685" },
+            { sellingInfo: "三菱电梯语音报站板KCZ-910A一块650元", price: "650" },
+            { sellingInfo: "新时达电梯外呼显示板SM-04-VRF两块120元", price: "60" },
+            { sellingInfo: "奥的斯电梯显示板STN430-V3.2三块199.5元", price: "66.5" },
+            { sellingInfo: "林肯电梯控制柜转换板S23330一块600元", price: "600" },
+            { sellingInfo: "默纳克一体机变频器N820-L-B-4022一个1970元拆机九新含运费", price: "1900" },
+            { sellingInfo: "默纳克电梯显示板MCTC-HCB-U1一块88元", price: "88" },
+            { sellingInfo: "奥的斯电梯轿内点阵显示板A3N23720一块190元", price: "190" },
+            { sellingInfo: "三菱电梯驱动板ZKCR-101A一块1100元", price: "1100" },
+            { sellingInfo: "奥的斯电梯蓝色显示屏STN430-V3.2一块66.5元", price: "66.5" },
+            { sellingInfo: "通力电梯曳引机抱闸制动器NMX11一个1080元", price: "1080" },
+            { sellingInfo: "通力电梯MX10抱闸一个990元给客户退款200元", price: "790" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N17857一块103.84元", price: "103.84" },
+            { sellingInfo: "闫薇星玛电梯外呼显示板EiSEG-106 Rev1.1一块38.71元", price: "38.71" },
+            { sellingInfo: "通力电梯MX10抱闸拆机两个968元", price: "484" },
+            { sellingInfo: "电梯轿内呼显示板CZX-BCD一块70元", price: "70" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N11717三块400元", price: "133.3333333" },
+            { sellingInfo: "星玛电梯电源板DOP-112拆机一块150元", price: "150" },
+            { sellingInfo: "康力电梯按钮AN180G01共100个1100元", price: "11" },
+            { sellingInfo: "副门锁触电开关A2-06一百个430元", price: "4.3" },
+            { sellingInfo: "日立电梯钢丝绳涨紧轮190*6202*6mm五个750元", price: "150" },
+            { sellingInfo: "西继迅达电梯主板SCH5600带PG卡拆机一块2150元", price: "2150" },
+            { sellingInfo: "奥的斯电梯蓝色显示屏STN430-V3.2两块133元", price: "66.5" },
+            { sellingInfo: "星玛电梯DOP-112三块435元", price: "145" },
+            { sellingInfo: "奥的斯电梯再平层板一块114元", price: "114" },
+            { sellingInfo: "奥的斯电梯通讯指令板RS32-C V1.2一块110元", price: "110" },
+            { sellingInfo: "三菱电梯显示板P366716B000G02一块95元", price: "95" },
+            { sellingInfo: "通力电梯显示板KM863210G02一块68元", price: "68" },
+            { sellingInfo: "三菱电梯应急电源板ZMEP-151B一块800.8元", price: "800.8" },
+            { sellingInfo: "默纳克电梯轿顶通讯板MCTC-CTB-A一块160元", price: "160" },
+            { sellingInfo: "电梯轿厢内呼显示板CZX-BCD一块70元", price: "70" },
+            { sellingInfo: "三菱电梯门机板DOR－120C一块6000元", price: "6000" },
+            { sellingInfo: "通力电梯外呼显示板AVD7S一块150元", price: "150" },
+            { sellingInfo: "三菱电梯外呼显示板P366716B000G12一块120元", price: "120" },
+            { sellingInfo: "日立电梯应急松闸电源板HAA2150C2一块550元", price: "550" },
+            { sellingInfo: "奥的斯电梯蓝色显示屏STN430-V3.2三块189.51元", price: "63.17" },
+            { sellingInfo: "奥的斯电梯蓝色显示屏STN430-V3.2一块66.5元", price: "66.5" },
+            { sellingInfo: "三菱电梯电源盒Z59LX-46两块3780元", price: "1890" },
+            { sellingInfo: "默纳克电梯显示板MCTC-HCB-U1两块186元", price: "93" },
+            { sellingInfo: "富士达电梯显示板IN83一块85.5元", price: "85.5" },
+            { sellingInfo: "默纳克电梯故障板MCTC-MCB-B/MCTC-CTB-A两块200元", price: "100" },
+            { sellingInfo: "微科光幕WECO-957M71-AC220一个520元", price: "520" },
+            { sellingInfo: "8mm的钢丝绳45米230元", price: "*" },
+            { sellingInfo: "蒂森尚途电梯外呼显示板SM.04VS/Y三块360元", price: "120" },
+            { sellingInfo: "通力电梯外呼一套200元", price: "200" },
+            { sellingInfo: "富士达电梯轿厢通讯板IF68一块320元", price: "320" },
+            { sellingInfo: "三菱电梯外呼显示板P366718B000G 02五块492.8元", price: "98.56" },
+            { sellingInfo: "三菱电梯外呼显示板LHH-205BG21一块105.6元", price: "105.6" },
+            { sellingInfo: "三菱电梯外呼显示板P366718B000G02一块105元", price: "105" },
+            { sellingInfo: "三菱电梯外呼显示板P366715B000G05一块76.5元", price: "76" },
+            { sellingInfo: "通力电梯外呼显示板AVD7S一块142.5元", price: "142.5" },
+            { sellingInfo: "杭州西奥电梯外呼显示板HPIB430VRB-I一块70元", price: "70" },
+            { sellingInfo: "永大电梯应急电源板SW36-3TAC一块149元", price: "149" },
+            { sellingInfo: "奥的斯电梯继电器板HAA26800AH2一块195元", price: "195" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N11717三块405元", price: "135" },
+            { sellingInfo: "江南快速显示板XAA25140AFW一块230元", price: "230" },
+            { sellingInfo: "奥的斯电梯再平层LVCT1一块153.4元", price: "153.4" },
+            { sellingInfo: "迅达电梯主机制动器59607207四个7200元", price: "1800" },
+            { sellingInfo: "默纳克指令板MCTC-COB-A1一块306元", price: "306" },
+            { sellingInfo: "闫微卖三菱电梯扶梯主板C731000C112两块760元", price: "380" },
+            { sellingInfo: "三菱电梯门机板ZDOR-141A一块1800元实收2350，需返客户550", price: "1800" },
+            { sellingInfo: "新时达电梯外呼显示板SM-04-VRF四块240元", price: "60" },
+            { sellingInfo: "蒂森尚途电梯外呼显示板SM.04VS/Y两块200元", price: "100" },
+            { sellingInfo: "日立扶梯接口板C0093382-A两块580元", price: "290" },
+            { sellingInfo: "通力电梯轿顶板KM713710G11一块350元", price: "350" },
+            { sellingInfo: "通力电梯外呼整套A3N16131四块800元", price: "200" },
+            { sellingInfo: "三菱电梯驱动板P203735B000G01一块1200元", price: "1200" },
+            { sellingInfo: "奥的斯电梯轿厢副机XAA25302P5两块90元", price: "45" },
+            { sellingInfo: "新时达封星板OT-02一块60元", price: "60" },
+            { sellingInfo: "三菱电梯门机马达EMB-48-16一个950元店铺收1150元，需返客", price: "950" },
+            { sellingInfo: "三菱电梯显示板P366715B000G02两块210元", price: "105" },
+            { sellingInfo: "多摩川电梯编码器TS5213N2503一块500元", price: "500" },
+            { sellingInfo: "三菱电梯显示板LHH-205AG24一块151.05元", price: "151.05" },
+            { sellingInfo: "力福特变频器底座FRN7.5LM1S-4C一个1196.8元", price: "1196.8" },
+            { sellingInfo: "星玛电梯通讯板DPC-121两块900元", price: "450" },
+            { sellingInfo: "通力电梯变频器KDL16L KCE/18A一个5770元含税费270元", price: "5500" },
+            { sellingInfo: "通力电梯MX11轴承一套含税1100元，实收1300，需返200国浩3", price: "1100" },
+            { sellingInfo: "默纳克电梯轿厢指令板MCTC-COB-B1一块240元", price: "240" },
+            { sellingInfo: "三菱电梯话机Z6B02-83一个750元", price: "750" },
+            { sellingInfo: "永大日立接线板W2000633一块378元", price: "378" },
+            { sellingInfo: "奥的斯电梯驱动板KDA26800AAZ2一块5000元", price: "5000" },
+            { sellingInfo: "东芝电梯外呼板LED-500R一块420元", price: "420" },
+            { sellingInfo: "宁波申菱电梯限速器XSQ115-13两个1760元", price: "880" },
+            { sellingInfo: "三菱电梯语音报站板KCZ-910A一块645元", price: "645" },
+            { sellingInfo: "三菱电梯显示板P366716B000G02两块190元", price: "95" },
+            { sellingInfo: "三菱电梯显示板P366728B000G01一块450元，三菱电梯整套外呼", price: "1100" },
+            { sellingInfo: "三菱电梯显示板P366716B000G02一块95元", price: "95" },
+            { sellingInfo: "奥的斯电梯显示板STN430-V3.2六块395.96元", price: "65.99333333" },
+            { sellingInfo: "奥的斯电梯2006-07-05外呼整套中间层一块80元", price: "80" },
+            { sellingInfo: "奥的斯电梯2006-07-05外呼整套单按钮两块200元", price: "100" },
+            { sellingInfo: "迅达电梯外呼显示板ID.57910070两块160元", price: "80" },
+            { sellingInfo: "通力电梯扶梯主板KM5201321G03-GK一块1150元", price: "1150" },
+            { sellingInfo: "奥的斯电梯程序板ABA26800AML2一块345元", price: "345" },
+            { sellingInfo: "富士达电梯轿内板C3B IF107A一块440元", price: "440" },
+            { sellingInfo: "富士达电梯轿厢通讯板C3B IF111A一块330元", price: "330" },
+            { sellingInfo: "富士达电梯门机板C1B-DR13一块1740元", price: "1740" },
+            { sellingInfo: "奥的斯电梯厅外服务板DBA610EC1一块390元", price: "390" },
+            { sellingInfo: "默纳克电梯显示板MCTC-HCB-U1四块352元", price: "88" },
+            { sellingInfo: "迅达电梯显示板ID.NR57062810一块652元含税费22元", price: "630" },
+            { sellingInfo: "日立电梯变压器电源三板580元", price: "193" },
+            { sellingInfo: "三菱电梯扶梯主板C731000C112两块760元退款398元原因：有一", price: "362" },
+            { sellingInfo: "默纳克电梯轿厢指令板MCTC-COB-B1一块240元", price: "240" },
+            { sellingInfo: "怡达快速轿顶板E-CTB-H一块550元", price: "550" },
+            { sellingInfo: "永磁同步门电机PMM2.3K-1一块560元", price: "560" },
+            { sellingInfo: "奥的斯电梯门机盒 JARLESS-CON一块550元", price: "550" },
+            { sellingInfo: "对讲内置副机MCTC-CI-B1一块50元", price: "50" },
+            { sellingInfo: "日立电梯变频器EV-ECD03-4T110拆机九新一块2037元", price: "2037" },
+            { sellingInfo: "展鹏电梯门机马达YVP90-6S4全新550元", price: "550" },
+            { sellingInfo: "通力电梯门机马达KM903370G04拆机一块450元", price: "450" },
+            { sellingInfo: "奥的斯电梯门机盒DO2000蓝盒一个1220元", price: "1220" },
+            { sellingInfo: "奥的斯电梯蓝色外呼显示板STN430-V3.2.1一块66.5元", price: "66.5" },
+            { sellingInfo: "三菱电梯显示板P366715B000G04一块95元", price: "95" },
+            { sellingInfo: "奥的斯电梯主板SM－01－F一块472元", price: "450" },
+            { sellingInfo: "默纳克电梯变频器L-G-4015一台2400元", price: "2400" },
+            { sellingInfo: "通力电梯轿厢显示板KM51275572G02三块780元", price: "260" },
+            { sellingInfo: "通力电梯对讲板KM51621859G52三块540元", price: "180" },
+            { sellingInfo: "通力电梯井道通讯板KM51402733G001三块450元", price: "150" },
+            { sellingInfo: "通力电梯轿厢通讯板KM50099225G21六块900", price: "150" },
+            { sellingInfo: "通力电梯轿厢通讯板KM50099220G25三块630元", price: "210" },
+            { sellingInfo: "奥的斯电梯地址板YA4N25153一块35元", price: "35" },
+            { sellingInfo: "奥的斯电梯终端吸收板daa26801c1一块35元", price: "35" },
+            { sellingInfo: "奥的斯电梯通讯板DBA26800J1一块230元", price: "230" },
+            { sellingInfo: "三菱电梯门电机EMB-48-16一个950元收税费50元，返款700元", price: "950" },
+            { sellingInfo: "迅达较内排线四根40元", price: "10" },
+            { sellingInfo: "新时达封星板OT-02一块60元", price: "60" },
+            { sellingInfo: "康力扶梯故障显示器板XS-B V2.2一块180元", price: "180" },
+            { sellingInfo: "永大日立接口板ASSY NO:W2000633一块378元", price: "378" },
+            { sellingInfo: "西继迅达电梯外呼显示板XEPBK-10一块130元", price: "130" },
+            { sellingInfo: "通力电梯通讯板COB板KM50099220G25一块160元", price: "160" },
+            { sellingInfo: "通力电梯通讯板CEB板KM50099225G21两块450元", price: "225" },
+            { sellingInfo: "三菱电梯显示板P366715B000G02两块197.12元", price: "98.56" },
+            { sellingInfo: "奥的斯电梯显示板STN430-V3.2两块133元", price: "66.5" },
+            { sellingInfo: "广日电梯门机板GRACE05-1200一块730元", price: "730" },
+            { sellingInfo: "永大电梯外呼板DD013625一块180元", price: "180" },
+            { sellingInfo: "三菱电梯显示板LHH-205AG24二十四块4099.92元", price: "1024.98" },
+            { sellingInfo: "永磁同步门电机TYC135-2一个460元", price: "460" },
+            { sellingInfo: "杭州西奥电梯外呼板LMBS430-ED一块49.28元", price: "49.28" },
+            { sellingInfo: "永大电梯轿厢通讯板DD007644一块350元", price: "350" },
+            { sellingInfo: "三菱电梯电源盒Z59LX-46一个1895元", price: "1895" },
+            { sellingInfo: "三菱电梯门机板ZDOR-141A一块1800元收2350元需返款480元", price: "1800" },
+            { sellingInfo: "奥的斯扶梯启动板NRD BOARD一块315元", price: "315" },
+            { sellingInfo: "奥的斯电梯显示板A3J23719一块190元", price: "190" },
+            { sellingInfo: "通力电梯MX11曳引轮一个带轴承6000元付7800元需返现1800元", price: "7800" },
+            { sellingInfo: "星玛电梯主板DOC-103一块1000元实收2000元，需返1000元", price: "2000" },
+            { sellingInfo: "日立电梯IC卡RS485控制器SCL-TB2两块1240元含税费60元同芯", price: "590" },
+            { sellingInfo: "微科电梯光幕WECO-917Q-94一块430元含运费30元同芯元", price: "400" },
+            { sellingInfo: "通力电梯显示板KM51167889G02黑屏320元", price: "320" },
+            { sellingInfo: "通力电梯显示板KM51104200G01四块300元", price: "75" },
+            { sellingInfo: "无锡中秀电梯显示板ZXK-CAN03C VER4.3两块240元", price: "120" },
+            { sellingInfo: "康力电梯外呼显示板KLL-DV20C十八块含税1999.98元", price: "249.9975" },
+            { sellingInfo: "迅达电梯线路板560192一块1520元含运费20元", price: "1500" },
+            { sellingInfo: "奥的斯电梯通讯板OMA4351BKS五块125元", price: "25" },
+            { sellingInfo: "奥的斯电梯再平层板LVCT1两块228.8元", price: "114.4" },
+            { sellingInfo: "永大电梯轿厢通讯板DD007644一块345元", price: "345" },
+            { sellingInfo: "通力电梯轿顶板KM50025436G31一块396元", price: "396" },
+            { sellingInfo: "新时达电梯扩展板SM-03-D一块35元", price: "35" },
+            { sellingInfo: "新时达电梯通讯板SM-02-E一块225元", price: "225" },
+            { sellingInfo: "三菱电梯接口板P203713B000G12一块450元", price: "450" },
+            { sellingInfo: "奥的斯电梯主板GBA21230F1一块280元", price: "280" },
+            { sellingInfo: "新时达封星板OT-02一块60元", price: "60" },
+            { sellingInfo: "通力电梯MX10抱闸全新一个850元", price: "850" },
+            { sellingInfo: "通力电梯MX10抱闸拆机一个450元", price: "450" },
+            { sellingInfo: "通力电梯轿顶板KM713710G11一块345元", price: "345" },
+            { sellingInfo: "通力无机房轿厢变压器RSV-0240-00856一块300元", price: "300" },
+            { sellingInfo: "三菱电梯扶梯主板J631720B000G02一块1700元", price: "1700" },
+            { sellingInfo: "电梯轿内外呼显示板CZX-BCD一块70元", price: "70" },
+            { sellingInfo: "日立电梯变压器电源板MRL-VCB二块390元", price: "185" },
+            { sellingInfo: "三菱电梯门机板ZDOR-141A一块1504元", price: "1504" },
+            { sellingInfo: "通力电梯抱闸MX18一个1250元", price: "1250" },
+            { sellingInfo: "奥的斯电梯外呼显示屏STN430-V2.2.3一块66.5元", price: "66.5" },
+            { sellingInfo: "默纳克电梯显示板MCTC-HCB-U1两块176元", price: "88" },
+            { sellingInfo: "三菱电梯主板P203778B000G21一块3780元", price: "3780" },
+            { sellingInfo: "通力电梯变频器KDL16L/18A一个5544元", price: "5544" },
+            { sellingInfo: "新时达电梯变频器AS380 4T0011 11KW底座一个1800元", price: "1800" },
+            { sellingInfo: "三菱电梯电源板RMC30A-1一块160元", price: "160" },
+            { sellingInfo: "日立电梯变频器EV-ECD03-4T0110拆机一个2037元", price: "2037" },
+            { sellingInfo: "日立电梯扶梯接口板C0093382-A一块290元", price: "290" },
+            { sellingInfo: "日立电梯扶梯接口板C0064697-A一块200元", price: "200" },
+            { sellingInfo: "通力电梯MX11主机一个16000元", price: "16000" },
+            { sellingInfo: "奥的斯电梯滤波器GCA657V1一块950元", price: "950" },
+            { sellingInfo: "西奥电梯外呼显示板HPI-L0430VRD-1两块100元", price: "50" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N17857一块115元", price: "115" },
+            { sellingInfo: "永大电梯电源板DD007633一块100元", price: "100" },
+            { sellingInfo: "沈阳蓝光轿内扩展板BL2000-CEB-V2.0一块29.7元", price: "29.7" },
+            { sellingInfo: "三菱电梯控制仪SL-5V1-0.75t一块256元含税费16元", price: "240" },
+            { sellingInfo: "奥的斯电梯滤波器GCA657V1 FS24741-60-07-3一块950元", price: "950" },
+            { sellingInfo: "杭州西奥电梯外呼显示板LMBS430-ED一块49.28元", price: "49.28" },
+            { sellingInfo: "永大电梯门机板DD011267一块580元", price: "580" },
+            { sellingInfo: "永大电梯通讯板DD003714一块350元", price: "350" },
+            { sellingInfo: "富士达电梯扩展板IF111A一块334.4元", price: "334.4" },
+            { sellingInfo: "富士达电梯控制板C1-MC26两块315元含税15元", price: "150" },
+            { sellingInfo: "永大电梯轿厢通讯板DD007644一块350元", price: "350" },
+            { sellingInfo: "星玛电梯电源板DOP-112一块150元", price: "150" },
+            { sellingInfo: "奥的斯电梯外呼显示板A3N44129一块315元含15元税费", price: "300" },
+            { sellingInfo: "通力电梯MX10抱闸一个817.82元", price: "817.82" },
+            { sellingInfo: "奥的斯电梯地址板YA4N25153五块154元", price: "30.8" },
+            { sellingInfo: "蒂森尚途电梯显示板SM.04VS/Y两块190元", price: "95" },
+            { sellingInfo: "康力电梯显示板KLL-DV20C一块103元", price: "103" },
+            { sellingInfo: "通力电梯控制板KM763600G01一块373.5元", price: "373.5" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N17857两块230元", price: "115" },
+            { sellingInfo: "奥的斯电梯再平层板LVCT1一块114.4元", price: "114.4" },
+            { sellingInfo: "通力电梯门机板KM51222160G01一块975元国浩3", price: "900" },
+            { sellingInfo: "电梯轿厢通讯板KM50099220G21一块190元", price: "190" },
+            { sellingInfo: "通力电梯变频器KDL16L/18A一个5500元", price: "5500" },
+            { sellingInfo: "三菱电梯应急电源板ZMEP-151B一块800.8元", price: "800.8" },
+            { sellingInfo: "现代电梯导靴四个130元", price: "32.5" },
+            { sellingInfo: "富士达电梯轿内显示板IN83F/TW一块85元", price: "85" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N17857一块115元", price: "115" },
+            { sellingInfo: "贝斯特电梯轿内显示板A3N11649一块220元", price: "220" },
+            { sellingInfo: "康力电梯液晶外呼显示板KLL-DV20C三块309元", price: "103" },
+            { sellingInfo: "新时达电梯货梯主板KFXM04007V4.0一块700元同芯元", price: "700" },
+            { sellingInfo: "永大电梯门机板ASSYNO：DD011267四块永大电梯电源板SW36-3T", price: "1150" },
+            { sellingInfo: "奥的斯电梯滤波器GCA657V1一个900元", price: "900" },
+            { sellingInfo: "海德汉编码器ECN413 2048 16S15-58一个800元", price: "800" },
+            { sellingInfo: "新时达外呼显示板SM-04-VRF五块260元", price: "52" },
+            { sellingInfo: "日立电梯控制板HAA2132A三块211.2元", price: "70.4" },
+            { sellingInfo: "奥的斯电梯外呼显示板A3N44129一块315元含15元税费国浩3", price: "300" },
+            { sellingInfo: "默纳克电梯指令板MCTC-CCB-B一块77元", price: "77" },
+            { sellingInfo: "广日电梯外呼显示板GR-04-VRA三块320元含票", price: "106.6666667" },
+            { sellingInfo: "林肯电梯控制柜转换板一块660元", price: "660" },
+            { sellingInfo: "上海现代电源板EPB-100A一块550元", price: "550" },
+            { sellingInfo: "贝斯特外呼显示板A3N17857一块115元", price: "115" },
+            { sellingInfo: "通力电梯MX10抱闸一个820元", price: "820" },
+            { sellingInfo: "三菱电梯接触器SD-N35一块200元", price: "200" },
+            { sellingInfo: "三菱电梯电源板一块128元", price: "128" },
+            { sellingInfo: "星玛电梯电源板DOP-112一块150元", price: "150" },
+            { sellingInfo: "日立外呼板YNP-000072一块130元", price: "130" },
+            { sellingInfo: "富士达变频器板C1-VS49一块380元", price: "380" },
+            { sellingInfo: "奥的斯电梯滤波器 GCA657V1 FS24741-60-07-3一个950.4元", price: "950.4" },
+            { sellingInfo: "永大电梯通讯板DD007644一块350元", price: "350" },
+            { sellingInfo: "日立电梯外呼板BX-SCL-C5一块88元", price: "88" },
+            { sellingInfo: "三菱电梯外呼显示板P366727B000G02L02一块200元", price: "200" },
+            { sellingInfo: "三菱电梯接口板P203717B001G01一块1400元", price: "1400" },
+            { sellingInfo: "西尼扶梯显示面板EEP010-A一块220元", price: "220" },
+            { sellingInfo: "默纳克电梯液晶外呼显示板MCTC-HCB-U1一块88元", price: "88" },
+            { sellingInfo: "奥的斯电梯外呼显示板DAA25140NPD202四块475元", price: "118.75" },
+            { sellingInfo: "奥的斯电梯再平层LVCT1一块114.4元", price: "114.4" },
+            { sellingInfo: "奥的斯电梯厅外服务板DBA610EC1一块390元", price: "390" },
+            { sellingInfo: "日立电梯外召面板一个120元", price: "120" },
+            { sellingInfo: "日立电梯外呼显示板UA2-HMDB一块130元", price: "130" },
+            { sellingInfo: "富士达电梯通讯板C1-IFC8一块270元", price: "270" },
+            { sellingInfo: "三菱主机编码器47HB13Z12D50H8-35一个650元", price: "650" },
+            { sellingInfo: "默纳克电梯液晶外呼显示板MCTC-HCB-U1三块264元", price: "88" },
+            { sellingInfo: "星玛电梯主板DOR-230一块2400元", price: "2400" },
+            { sellingInfo: "奥的斯电梯抱闸DAA330AB2一对1666元，退50元", price: "1616" },
+            { sellingInfo: "迅达电梯外呼显示板57070340两块300元", price: "150" },
+            { sellingInfo: "康力电梯门机变频器PM-DCU004-02一块330元", price: "330" },
+            { sellingInfo: "三菱电梯外呼板显示板LHH-200AG21一块90元", price: "90" },
+            { sellingInfo: "闫微卖日立电梯滤波器板FS30038-30-99一块513元", price: "513" },
+            { sellingInfo: "奥的斯电梯显示板XAA23550B2两块160元", price: "80" },
+            { sellingInfo: "通力电梯显示板KM863190g01两块58元", price: "29" },
+            { sellingInfo: "默纳克电梯显示板MCTC-HCB-U673S一块88元", price: "88" },
+            { sellingInfo: "三菱电梯永磁同步电动机YTJ031-14一个956元", price: "956" },
+            { sellingInfo: "三菱电梯控制仪器匹配器SL-5V1-0.75T一块100元", price: "100" },
+            { sellingInfo: "日立电梯控制板HAA2132A四块281.6元", price: "70.4" },
+            { sellingInfo: "康力电梯指令板KLL-ICU-V10A一块60元", price: "60" },
+            { sellingInfo: "奥的斯电梯通讯板OMB4351AJF一块30.8元", price: "30.8" },
+            { sellingInfo: "奥的斯电梯显示板A3J23719一块190", price: "190" },
+            { sellingInfo: "奥的斯电梯通讯板RS14-C3一块120元", price: "120" },
+            { sellingInfo: "日立电梯控制板HAA2132A三块211.2元", price: "70.4" },
+            { sellingInfo: "海德汉1387编码器一个350元", price: "350" },
+            { sellingInfo: "永大电梯通讯板DD007642一块383.25元", price: "383.25" },
+            { sellingInfo: "海德汉1387编码器翻新一个427元含税费27元", price: "400" },
+            { sellingInfo: "微科光幕WECO-957A61-AC220两套695元", price: "348" },
+            { sellingInfo: "通力电梯驱动板KM987080G01一块900元", price: "900" },
+            { sellingInfo: "康力电梯显示板KLL-DV20C五块540元", price: "108" },
+            { sellingInfo: "富士制御电梯主板FR2000-STB-V9一块910元", price: "910" },
+            { sellingInfo: "富士电梯通讯板IF107AG04一块460元", price: "460" },
+            { sellingInfo: "三菱电梯话机Z6B02-82一个721元", price: "721" },
+            { sellingInfo: "康力电梯显示板KLL-DV20C三块309元", price: "103" },
+            { sellingInfo: "三菱电梯显示板LC130B101-A四块320元", price: "80" },
+            { sellingInfo: "永大日立电梯开关电源板AAK-01拆机一块80元", price: "80" },
+            { sellingInfo: "西德电梯继电器板SM-SOD-V1.0一块520元", price: "520" },
+            { sellingInfo: "奥的斯电梯显示板DAA25140NPD201一块100元", price: "100" },
+            { sellingInfo: "富士达电梯通讯板IFC8一块270元", price: "270" },
+            { sellingInfo: "导靴26个832元", price: "32" },
+            { sellingInfo: "1387编码器10米线一根120元", price: "12" },
+            { sellingInfo: "展鹏门机马达YVP90-6S4一个550元", price: "550" },
+            { sellingInfo: "三菱电梯话机Z6B02-69一个924元", price: "924" },
+            { sellingInfo: "奥的斯电梯轿厢外呼显示板DAA25140NPD102一块120元", price: "120" },
+            { sellingInfo: "申龙一体机变频器SSL-7000-4015-DO底座一个3500元", price: "3500" },
+            { sellingInfo: "默纳克电梯主板MCTC-MCB-B一块550元导衬八个32元，副锁两个", price: "596" },
+            { sellingInfo: "日立电梯控制板HAA2132A一块70.4元", price: "70.4" },
+            { sellingInfo: "肖银伟卖三菱主板P203718B000G03一块1500元秦皇岛", price: "1500" },
+            { sellingInfo: "通力电梯解码适配器KM51621859G06一个100元", price: "100" },
+            { sellingInfo: "江南快速显示板A3N23740一块195元", price: "195" },
+            { sellingInfo: "三菱电梯主板P203701B000G02一块406元", price: "406" },
+            { sellingInfo: "通力电梯NMX11轴承一套1100元", price: "1100" },
+            { sellingInfo: "奥的斯电梯在平层板LVCT1一块114.4元+补差价45元", price: "159.4" },
+            { sellingInfo: "奥的斯电梯轿厢副机XAA25302P5三块135元", price: "45" },
+            { sellingInfo: "应急电池XAA25302P2两块360元", price: "180" },
+            { sellingInfo: "通力电梯对讲机解码适配器KM51621859G06三块300元", price: "100" },
+            { sellingInfo: "闫薇默纳克电梯系统MCTC-CTB-A一块120元", price: "120" },
+            { sellingInfo: "巨人通力电梯外呼显示板AVD7S一块150元", price: "150" },
+            { sellingInfo: "星玛电梯轿厢通讯板OPB-101三块720元仅退款240元", price: "160" },
+            { sellingInfo: "星玛电梯电源驱动板WTCT-5911两块740元仅退款180元", price: "280" },
+            { sellingInfo: "上海永大应急电源板SW36 3TAC REV05两块299.2元", price: "149.6" },
+            { sellingInfo: "永大电梯轿顶通讯板DD007642一块383.25元", price: "383.25" },
+            { sellingInfo: "永大电梯门机板DD011267一块580元", price: "580" },
+            { sellingInfo: "永大电梯通讯扩展板DD007649两块540元", price: "270" },
+            { sellingInfo: "新时达主板AS.T029键盘AS.T030一套950元", price: "950" },
+            { sellingInfo: "曼斯顿主板MST-6032一块1100元", price: "1100" },
+            { sellingInfo: "通力电梯变频器底座KDLI6LKCE/18A一个2600元需返现50元", price: "2550" },
+            { sellingInfo: "默纳克电梯外呼显示板MCTC-HCB-R1十块440元", price: "44" },
+            { sellingInfo: "默纳克电梯轿顶通讯板MCTC-CTB-B一块120元", price: "120" },
+            { sellingInfo: "通力电梯MX10抱闸一个900元", price: "900" },
+            { sellingInfo: "通用型电梯横流风扇FB-9B八个456元", price: "57" },
+            { sellingInfo: "日立电梯滤波器板FS30037-55-99一个580元", price: "580" },
+            { sellingInfo: "富士变频器驱动板LM1-PP-11-4一块1000元", price: "1000" },
+            { sellingInfo: "蒂森CAN继电器G-381B两块360元，", price: "180" },
+            { sellingInfo: "横流风扇FB-9B一个57元", price: "57" },
+            { sellingInfo: "江南嘉捷电梯控制主板GRIS-MCB-E五块7500元服务器一个50元", price: "7550" },
+            { sellingInfo: "杭西奥TCB板一块200元", price: "200" },
+            { sellingInfo: "通力电梯显示板KM51295143G11一块240元", price: "240" },
+            { sellingInfo: "幕TKCE1018门科E1118/T一个1250元", price: "1250" },
+            { sellingInfo: "闫微卖富士达电梯控制板C1-MC26一块150元", price: "150" },
+            { sellingInfo: "通力电梯外呼显示板AVD7S一块150元", price: "150" },
+            { sellingInfo: "日立电梯控制板HAA2132A一块70.4元", price: "70.4" },
+            { sellingInfo: "三菱电梯开关电源Z59LX-109一块380元", price: "380" },
+            { sellingInfo: "三菱电梯门机板ZDOR-141A一块1400元", price: "1400" },
+            { sellingInfo: "新时达电梯主板HT12-G01一块450元", price: "450" },
+            { sellingInfo: "电梯风扇FB-9B一个63.2元", price: "63.2" },
+            { sellingInfo: "默纳克显示板MCTC-HCB-U1一块88元", price: "88" },
+            { sellingInfo: "三菱电梯接口板P203713B000G21一块450元", price: "450" },
+            { sellingInfo: "三菱电梯通讯板P235715B000G01一块850元", price: "850" },
+            { sellingInfo: "通用型电梯横流风扇FB-9B两块115.4元", price: "57.7" },
+            { sellingInfo: "日立电梯变频器ELS-2S015A2一个2800元", price: "2800" },
+            { sellingInfo: "尼得科电梯轿厢通讯板K-CC1000V1.1两块1360元退款680元", price: "340" },
+            { sellingInfo: "三菱电梯高速驱动板P203776b000g01一块385元+补差价265元", price: "650" },
+            { sellingInfo: "奥的斯电梯门机盒EASY-CON一块430元", price: "430" },
+            { sellingInfo: "通力电梯安全回路板KM50006052G01两块460元", price: "230" },
+            { sellingInfo: "默纳克电梯指令板MCTC-CCB-A一块35元", price: "35" },
+            { sellingInfo: "三菱电梯门机板ZDOR-141A一块1408元", price: "1408" },
+            { sellingInfo: "通力电梯MX10抱闸一个830元", price: "830" },
+            { sellingInfo: "展鹏门机编码器CIR-CODER-A四个32元", price: "8" },
+            { sellingInfo: "三菱电梯接口板P203717B001G02一块900元", price: "900" },
+            { sellingInfo: "永大电梯Y15主板R37D427一套2700元", price: "2700" },
+            { sellingInfo: "星玛电梯主板DOC-103两块2000元", price: "1000" },
+            { sellingInfo: "星玛电梯主板DOC-130一块1900元", price: "1900" },
+            { sellingInfo: "三菱电梯继电器板ZKCA-183A一块686.4元", price: "686.4" },
+            { sellingInfo: "默纳克电梯液晶外呼显示板MCTC-HCB-U1五块440元", price: "88" },
+            { sellingInfo: "奥的斯电梯再平层LVCT1一块114.4元", price: "114.4" },
+            { sellingInfo: "通力电梯轿厢显示屏KM51104206G01一块160元", price: "160" },
+            { sellingInfo: "迅达3300电梯轿顶板ID.NR.560505一块1700元", price: "1700" },
+            { sellingInfo: "蒂森外呼显示板CMS2+V.DIS.02三块540元", price: "180" },
+            { sellingInfo: "蒂森别墅电梯绳头板6300NB1一块200元", price: "200" },
+            { sellingInfo: "三菱电梯显示板P366717B000G03一块190", price: "190" },
+            { sellingInfo: "三菱电梯接口板P203703B000G01一块294.8元", price: "294.8" },
+            { sellingInfo: "迅达电梯CPU程序板591887一块1100", price: "1100" },
+            { sellingInfo: "林肯电梯主板LCM600一块2850元", price: "2850" },
+            { sellingInfo: "默纳克门机盒NICE-D-A-SOP2-HNXJ一块700元", price: "700" },
+            { sellingInfo: "默纳克电梯通讯板MCTC-CTB-B一块120元", price: "120" },
+            { sellingInfo: "松下门机控制器 AAD03020DKT01一个462.5元", price: "462.5" },
+            { sellingInfo: "永大电梯主板开关电源AAK-01一块80元", price: "80" },
+            { sellingInfo: "新时达电梯轿顶通讯板SM.02/H一块160元", price: "160" },
+            { sellingInfo: "新时达电梯轿厢通讯板SM-02-D一块220元", price: "220" },
+            { sellingInfo: "奥的斯电梯外呼显示板DAA25140NNN一块85元", price: "85" },
+            { sellingInfo: "三菱电梯驱动板P203741B000G01一块1100元", price: "1100" },
+            { sellingInfo: "通力电梯外呼外壳一个162.2元", price: "162.2" },
+            { sellingInfo: "奥的斯电梯外呼液晶显示板STN430-V2.2.3三块192元", price: "64" },
+            { sellingInfo: "奥的斯电梯外呼显示板LMBS280-V1.01六块820元", price: "136.6666667" },
+            { sellingInfo: "迅达电梯轿顶板ID.NR.560505一块1700元", price: "1700" },
+            { sellingInfo: "奥的斯主板DDA26800AY2一块1486元", price: "1486" },
+            { sellingInfo: "东芝电梯电源盒RT-3-5FF/TEA一块125元", price: "125" },
+            { sellingInfo: "蒂森电梯通讯板MF3一块310元", price: "310" },
+            { sellingInfo: "通力电梯MX10抱闸一套1700元", price: "1700" },
+            { sellingInfo: "日立电梯控制板HAA2132A两块140.8元", price: "70.4" },
+            { sellingInfo: "永日电梯显示板MCTC-HCB-YF一块136元", price: "136" },
+            { sellingInfo: "新时达电梯主板SM-01-F一块450元", price: "450" },
+            { sellingInfo: "通力电梯对讲机解码适配器KM51621859G06八块1040元", price: "130" },
+            { sellingInfo: "西子奥的斯电梯通讯板OMB4351AJF一块30.8元", price: "30.8" },
+            { sellingInfo: "西奥电梯通讯板RS32-CV1.3一块120元", price: "120" },
+            { sellingInfo: "默纳克电梯轿顶板MCTC-CTB-B一块120元", price: "120" },
+            { sellingInfo: "通力电梯抱闸模块KM50022850G02一块1100元", price: "1100" },
+            { sellingInfo: "默纳克电梯轿顶板MCTC-CTB-B一块120元", price: "120" },
+            { sellingInfo: "奥的斯电梯通讯板RS16一块70元", price: "70" },
+            { sellingInfo: "迅达电梯变频器DR-VCB 020一个7450元", price: "7450" },
+            { sellingInfo: "通力电梯对讲机解码适配器KM51621859G06一个130元", price: "130" },
+            { sellingInfo: "伊士顿电梯主板SEC E3000A一块1584元", price: "1584" },
+            { sellingInfo: "日立电梯继电器板13503549一块400元", price: "400" },
+            { sellingInfo: "日立电梯电源板V1760XH380A一块1080元", price: "1080" },
+            { sellingInfo: "新时达电梯轿顶通讯板SM.02/H一块160元", price: "160" },
+            { sellingInfo: "贝斯特外呼显示板A3N1171一块145元", price: "145" },
+            { sellingInfo: "奥的斯电梯再平层板LVCT1一块114.4元", price: "114.4" },
+            { sellingInfo: "默纳克电梯通讯板MCTC-CTB-A三块499.98元", price: "166.66" },
+            { sellingInfo: "默纳克电梯通讯板MCTC-CTB-A一块120元", price: "120" },
+            { sellingInfo: "三菱电梯货梯显示板G203702B000G01一块199.76元", price: "199.76" },
+            { sellingInfo: "日立电梯开关电源板VC337.5XHC380A一块500元", price: "500" },
+            { sellingInfo: "反绳轮一个650元", price: "650" },
+            { sellingInfo: "爱登堡轿厢指令板GOW-02两块200元", price: "100" },
+            { sellingInfo: "通力电梯MX10抱闸一套1700元", price: "1700" },
+            { sellingInfo: "日立电梯外呼液晶显示板C0089952-A十块2550元", price: "255" },
+            { sellingInfo: "通力电梯变频器 KDL16L 14A一个5200元", price: "5200" },
+            { sellingInfo: "通力无机房电梯参数设置板 KM763600G01一块400元", price: "400" },
+            { sellingInfo: "三菱电梯接口板P203717B001G01一块1450元", price: "1450" },
+            { sellingInfo: "三菱电梯接口板P203718B001G02一块1600元", price: "1600" },
+            { sellingInfo: "三菱电梯接口板P203779B000G01一块1050元", price: "1050" },
+            { sellingInfo: "迅达电梯外呼板57070340一块390元", price: "390" },
+            { sellingInfo: "三菱电梯电源板KCR-965A五块350元", price: "70" },
+            { sellingInfo: "迅达电梯轿厢操纵盘厢显示板ID591889一块580元", price: "580" },
+            { sellingInfo: "三菱电梯轿内指令板LHS-200B一块124.5元", price: "124.5" },
+            { sellingInfo: "永大电梯主板DC008504一块2900元", price: "2900" },
+            { sellingInfo: "奥的斯电梯轿厢外呼显示板DAA25140NPD201一块110元", price: "110" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N11717两块285元", price: "142.5" },
+            { sellingInfo: "沈阳蓝光一体机主板MU-V5一块1188元", price: "1188" },
+            { sellingInfo: "新时达变频器PG卡AS.T007一个200元", price: "200" },
+            { sellingInfo: "通力电梯门电机602687G01两个2140元含税费80元", price: "1030" },
+            { sellingInfo: "蒂森电梯再平层感应器GLST两个480元", price: "240" },
+            { sellingInfo: "默纳克电梯轿厢指令板MCTC-CCB-A一块30.1元", price: "30.1" },
+            { sellingInfo: "7MBP75RA120-05模块一个281.6元", price: "281.6" },
+            { sellingInfo: "永大电梯主板DC008504拆机一块3100元含程序费600元", price: "2500" },
+            { sellingInfo: "通力电梯轿顶板KM713710G71一块330元", price: "330" },
+            { sellingInfo: "通力电梯安全回路板KM763610G01一块50元", price: "50" },
+            { sellingInfo: "三菱电梯配件外呼板P366715B000G02一块110元", price: "110" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N11717一块135元", price: "135" },
+            { sellingInfo: "通力电梯显示板KM51410416G21三块759元", price: "253" },
+            { sellingInfo: "奥的斯电梯通讯板OMA4351AEN一块65元", price: "65" },
+            { sellingInfo: "三菱电梯主板P203758B000G03一块3400元含程序费400元", price: "3000" },
+            { sellingInfo: "三菱电梯继电器板ZKCA-183A一块700元", price: "700" },
+            { sellingInfo: "通力电梯变频器KDL16L14A故障变频器一个730元", price: "730" },
+            { sellingInfo: "日立电梯控制板HAA2132A两块140.8元", price: "70.4" },
+            { sellingInfo: "康力电梯外呼显示板KLL-DV20C一块103元", price: "103" },
+            { sellingInfo: "奥的斯电梯蓝色外呼显示屏STN430-V2.2.3一块66.5元", price: "66.5" },
+            { sellingInfo: "默纳克电梯轿顶通讯板MCTC-CTB-A三块499.98元", price: "166.66" },
+            { sellingInfo: "靴衬六十个240元", price: "24" },
+            { sellingInfo: "蒂森应急照明电源TKEP220/12H-10一个90元", price: "90" },
+            { sellingInfo: "东芝电梯门机板DCU-500B一块实收3500元", price: "3500" },
+            { sellingInfo: "默纳克电梯液晶外呼显示板MCTC-HCB-U1两块176元", price: "88" },
+            { sellingInfo: "默纳克轿厢指令板MCTC-CCB-A一块35元", price: "35" },
+            { sellingInfo: "三菱电梯继电器板P203702B001G01一块299.2元", price: "299.2" },
+            { sellingInfo: "奥的斯电梯黑盒一个520元含20元运费", price: "500" },
+            { sellingInfo: "东芝电梯控制板UCE4-90L3一块120元", price: "120" },
+            { sellingInfo: "日立电梯MCA轿厢SCLE板一块85元", price: "85" },
+            { sellingInfo: "通力电梯开关平层感应器TN.DS-25三块150元", price: "50" },
+            { sellingInfo: "通力电梯MX10主机后壳一个1200元", price: "1200" },
+            { sellingInfo: "日立电梯外呼显示板UA2-HMDB一块130元", price: "130" },
+            { sellingInfo: "三菱电梯模块驱动板P203774B000G01一块实收780元，董总微信", price: "616" },
+            { sellingInfo: "默纳克电梯主板MCTC-MCB-C3一块450元", price: "450" },
+            { sellingInfo: "三菱电梯外呼显示板P366727B000G03一块200元", price: "200" },
+            { sellingInfo: "蒂森尚途电梯外呼显示板SM.04VS/Y两块200元", price: "100" },
+            { sellingInfo: "恒达富士外呼显示板CAN-C322-V4.0 一块120元", price: "120" },
+            { sellingInfo: "蒂森电梯外呼显示板MS5-E2.1一块130元", price: "130" },
+            { sellingInfo: "三菱电梯门机板ZDOR-141A一块1400元", price: "1400" },
+            { sellingInfo: "三菱电梯接口板ZKCA-174B一块1580元", price: "1580" },
+            { sellingInfo: "三菱电梯电源板WS65-1AAC-ZUPS一块308元", price: "308" },
+            { sellingInfo: "永大电梯门机板DD003707一块352元", price: "352" },
+            { sellingInfo: "蒂森别墅电子板 02010775一块560元", price: "560" },
+            { sellingInfo: "迅达电梯井道编码器ACGSI200一个1650元", price: "1650" },
+            { sellingInfo: "默纳克电梯控制柜抱闸电源板 MCTC-PCB-A2 一块实收220元", price: "220" },
+            { sellingInfo: "默纳克电梯液晶外呼显示板MCTC-HCB-U1三块264元", price: "88" },
+            { sellingInfo: "通力电梯解码适配器KM51621859G05四块515元", price: "128.75" },
+            { sellingInfo: "三菱电梯主板P203709B000G01一块580元", price: "580" },
+            { sellingInfo: "帝奥电梯自动扶梯主板DIAO K300一块400元", price: "400" },
+            { sellingInfo: "三菱电梯电源板WS65-1AAC-ZUPS一块350元", price: "350" },
+            { sellingInfo: "蒂森电梯F9门机板一块1400元", price: "1400" },
+            { sellingInfo: "奥的斯电梯主板KAA26800ABB1一块1800元", price: "1800" },
+            { sellingInfo: "蒂森别墅电梯逆变器SPECIFICATIONS一块645元", price: "645" },
+            { sellingInfo: "三菱电梯接口板P203703B000G02一块234.5元", price: "234.5" },
+            { sellingInfo: "迅达电梯限速器59344957两个3874元", price: "1937" },
+            { sellingInfo: "富士达电梯通讯板IF107A G04一块460元", price: "460" },
+            { sellingInfo: "通力电梯适配器PP-2G一个110元", price: "110" },
+            { sellingInfo: "通力电梯显示板KM853320G01两块120元", price: "60" },
+            { sellingInfo: "江南嘉捷电梯主板GRIS-MCB-C2两块2400元", price: "1200" },
+            { sellingInfo: "电梯风扇FB-9B-J型两个140.4元", price: "70" },
+            { sellingInfo: "默纳克轿顶板MCTC-CTB-A 一块123.2元", price: "123.2" },
+            { sellingInfo: "日立电梯控制板HAA2132A三块211.2元", price: "70.4" },
+            { sellingInfo: "奥的斯电梯门机盒EASY-CON一个380元", price: "380" },
+            { sellingInfo: "通力电梯显示板KVL392一块96.8元", price: "96.8" },
+            { sellingInfo: "通力电梯MX20抱闸四个6500元", price: "1625" },
+            { sellingInfo: "默纳克电梯轿厢指令板MCTC-CCB-A一块35元", price: "35" },
+            { sellingInfo: "奔克电梯主板CKAS-03一块1700元", price: "1700" },
+            { sellingInfo: "日立电梯别墅梯香槟外呼C0026313-D一个880元", price: "880" },
+            { sellingInfo: "日立变频器EV-ECD03-4T0370一个10000元", price: "10000" },
+            { sellingInfo: "蒂森F9门机板一个1400元", price: "1400" },
+            { sellingInfo: "通力电梯外呼显示板CBX-01B两块88元", price: "44" },
+            { sellingInfo: "三菱电梯外呼显示板LHH-1200CGS24一块380元", price: "380" },
+            { sellingInfo: "蒂森CAN中继器G-381一块140元", price: "140" },
+            { sellingInfo: "奥的斯电梯显示板DAA25140NNN一块80元", price: "80" },
+            { sellingInfo: "永大电梯外呼显示板DD013625一块180元", price: "180" },
+            { sellingInfo: "奥的斯电梯RS5板四块230元需返现50元含税费20元", price: "40" },
+            { sellingInfo: "奥的斯电梯轿厢副机XAA25302P5五块225元", price: "45" },
+            { sellingInfo: "三菱电梯接口板P203703B000G01一块234.5元", price: "234.5" },
+            { sellingInfo: "曼斯顿电梯主板MST-6032一块1150元", price: "1150" },
+            { sellingInfo: "通力电梯抱闸模块KM50022850G02一块1100元", price: "1100" },
+            { sellingInfo: "申菱门机变频器NSFC01-01A一个492.8元", price: "492.8" },
+            { sellingInfo: "通力电梯抱闸MX10一个855元", price: "855" },
+            { sellingInfo: "库伯勒编码器MHGK200-06一个880元", price: "880" },
+            { sellingInfo: "三菱电梯驱动板P203794B000G11一块，三菱电梯电源板P208711", price: "1750" },
+            { sellingInfo: "通力电梯主板CPU40一块900元", price: "900" },
+            { sellingInfo: "爱登堡门机控制器TD3400拆机一块600元", price: "600" },
+            { sellingInfo: "西威变频器AVY3110全新一个3000元", price: "3000" },
+            { sellingInfo: "奥的斯电梯显示器单梯STN430-V2.2.3七块448元", price: "64" },
+            { sellingInfo: "奥的斯电梯显示板LMBS430BL-V1.0.4七块966元", price: "138" },
+            { sellingInfo: "奥的斯电梯驱动板GAA26800KN1拆机一块2100元", price: "2100" },
+            { sellingInfo: "现代电梯通讯板OPB-340一块384.12元", price: "384.12" },
+            { sellingInfo: "康力电梯电动机PM61842一个510元", price: "510" },
+            { sellingInfo: "永大电梯主板DC008504实付7980元，董总微信返4380元含程序", price: "3000" },
+            { sellingInfo: "三菱直流接触器SRD-N4五个840元含税费40元同芯元", price: "160" },
+            { sellingInfo: "通力电梯承重板KM812220G01一块128元", price: "128" },
+            { sellingInfo: "恒达富士电梯轿厢通讯板CAN-MC16-V4.0两块770元", price: "385" },
+            { sellingInfo: "快意电梯变频器底座CLTRL80-B-4015一个2350元", price: "2350" },
+            { sellingInfo: "默纳克轿顶板MCTC-CTB-A 一块99元", price: "99" },
+            { sellingInfo: "星玛电梯电源板DOP-112一块150元", price: "150" },
+            { sellingInfo: "贝思特外呼显示板A3N11717一块145元", price: "145" },
+            { sellingInfo: "奥的斯电梯地址板25005B1一块50元", price: "50" },
+            { sellingInfo: "通用型电梯横流风扇FB-9B三个177.6元", price: "59.3" },
+            { sellingInfo: "三菱电梯扩展板DC570A114G03三块75元", price: "25" },
+            { sellingInfo: "三菱电梯门机板ZDOR-211A一块1400元", price: "1400" },
+            { sellingInfo: "默纳克电梯通讯板MCTC-CTB-A一块115元", price: "115" },
+            { sellingInfo: "通力电梯显示板KM51104206G01一块160元", price: "160" },
+            { sellingInfo: "通力电梯抱闸模块KM50022850G02一块1095元", price: "1095" },
+            { sellingInfo: "西德电梯通讯板SM6300-02SV1.0A一块610元", price: "610" },
+            { sellingInfo: "快意电梯变频器CTRL80-B-4015底座一个2350元", price: "2350" },
+            { sellingInfo: "东芝电梯电源板CUS100M-24一块130元", price: "130" },
+            { sellingInfo: "三菱电梯驱动板P203709B000G01一块580.8元", price: "580.8" },
+            { sellingInfo: "通力电梯显示板KM51947355G23一块165元", price: "165" },
+            { sellingInfo: "三菱电梯接口板P203703B000G02一块234.5元", price: "234.5" },
+            { sellingInfo: "通力电梯门机马达KM601370G04一块495元", price: "495" },
+            { sellingInfo: "三菱电梯主板KCD-602A一块300元", price: "300" },
+            { sellingInfo: "库伯勒主机编码器KM51035304V002一块1350.8元", price: "1350.8" },
+            { sellingInfo: "默纳克电梯显示板MCTC-HCB-U1一块88元", price: "88" },
+            { sellingInfo: "日立电梯门电机SF2-DSC-1000M一块1600元", price: "1600" },
+            { sellingInfo: "施耐庵接触器辅助触点LANN11一个20元，施耐庵接触器辅助触头", price: "35" },
+            { sellingInfo: "广日电梯电源板CPS800一块1050元", price: "1050" },
+            { sellingInfo: "施耐德接触器CAD32一个160元", price: "160" },
+            { sellingInfo: "默纳克通讯板MCTC-CTB-A一块99元", price: "99" },
+            { sellingInfo: "西子奥的斯电梯门机板BRDS一块188元", price: "188" },
+            { sellingInfo: "巨人通力电梯安全回路板GCEADOG01一块940元", price: "940" },
+            { sellingInfo: "东芝电梯模块MIG100Q201H一块1100元", price: "1100" },
+            { sellingInfo: "西威变频器模块83AC12IT1一块1080元", price: "1080" },
+            { sellingInfo: "三菱操纵板P235733B000G01一块240元", price: "240" },
+            { sellingInfo: "三菱电梯电源板X59LX-95/B一块80元", price: "80" },
+            { sellingInfo: "三菱电梯接口板P203713B000G21一块450元", price: "450" },
+            { sellingInfo: "松下门机控制器AAD03020一个296元", price: "296" },
+            { sellingInfo: "现代电梯门机板HIDC-N REV 1.2三块6300元", price: "2100" },
+            { sellingInfo: "默纳克电梯轿顶板MCTC-CTB-A一块120元", price: "120" },
+            { sellingInfo: "默纳克电梯指令板MCTC-CCB-A一块33元", price: "33" },
+            { sellingInfo: "奥的斯电梯外呼显示板STN430-V2.2.3一块66.5元", price: "66.5" },
+            { sellingInfo: "日立电梯通讯板 SCLB3v40一块490元", price: "490" },
+            { sellingInfo: "富士电梯主板FUJI-5000一块528元", price: "528" },
+            { sellingInfo: "蒂森尚途电梯外呼显示板SM.04VS/Y一块100元", price: "100" },
+            { sellingInfo: "申龙电梯外呼显示板K-PI1000 V2.0四块660元", price: "165" },
+            { sellingInfo: "库伯勒编码器KM51035304V002一个1350元", price: "1350" },
+            { sellingInfo: "爱登堡电梯主板EDVF10-B1一块470元含运费20元", price: "450" },
+            { sellingInfo: "展鹏电梯数字式控制器实付450元，返现20元同芯元微信转", price: "430" },
+            { sellingInfo: "星玛电梯井道通讯板DHG-161一块80元", price: "80" },
+            { sellingInfo: "奥的斯电梯抱闸DAA330AB2一对1735元含税费135元+补差价200", price: "917" },
+            { sellingInfo: "新时达变频器AS380-4T0011一个1822元含税费172元", price: "1650" },
+            { sellingInfo: "奥的斯电梯通讯板SM.02/E一块233元", price: "233" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N11717一块190元", price: "190" },
+            { sellingInfo: "日立电梯涨紧轮开关SND4111-SP-C-R十个210元", price: "21" },
+            { sellingInfo: "奥的斯电梯显示板STN430-V2.2.3一块66.5元", price: "66.5" },
+            { sellingInfo: "三菱电梯驱动模块7MBP75RA120-05一块348.48元", price: "348.48" },
+            { sellingInfo: "永大电梯主板DC008504一块3600元含程序费600元", price: "3000" },
+            { sellingInfo: "贝斯特电梯显示板A3N11717三块570元", price: "190" },
+            { sellingInfo: "贝斯特电梯轿内显示板A3N11649两块460元", price: "230" },
+            { sellingInfo: "通力电梯主板KM773380G04一块1350元返款100元", price: "1250" },
+            { sellingInfo: "永大电梯副板DC006481一块900元", price: "900" },
+            { sellingInfo: "现代电梯轿厢通讯板OPB-340一块400元", price: "400" },
+            { sellingInfo: "通用型电梯横流风扇FB-9B一块63.2元", price: "63.2" },
+            { sellingInfo: "迅达外呼显示板ID.NR.591893两块300元", price: "150" },
+            { sellingInfo: "迅达限速器AGB081/5一个1080元含80元运费", price: "1000" },
+            { sellingInfo: "奥的斯电梯主板GBA21230F1一块280元", price: "280" },
+            { sellingInfo: "奥的斯电梯驱动板带模块GAA26800KN1一块3300元", price: "3300" },
+            { sellingInfo: "奥的斯门机变频器EASY-CON-T一块380元", price: "380" },
+            { sellingInfo: "蒂森别墅电梯显示板MC9227601一块120元", price: "120" },
+            { sellingInfo: "迅达电梯轿厢话机板SDT24B-71二十五块5000元", price: "1000" },
+            { sellingInfo: "开关门警铃应急灯按钮板57635720八块400元", price: "50" },
+            { sellingInfo: "通用型电梯横流风扇FB-9B一块60元", price: "60" },
+            { sellingInfo: "奥的斯电梯通讯板SM.02/E一块220元", price: "220" },
+            { sellingInfo: "三菱电梯IC卡免破线板一块260元", price: "260" },
+            { sellingInfo: "奥的斯电梯主板GBA21230F1一块280元", price: "280" },
+            { sellingInfo: "永大电梯门机板DD011267两块1000元", price: "500" },
+            { sellingInfo: "永大电梯门机板DD011267一块500元", price: "500" },
+            { sellingInfo: "永大电梯应急电源板SW36-3TAC REV05两块200元", price: "100" },
+            { sellingInfo: "永大电梯编码器TS5233N576一个1200元", price: "1200" },
+            { sellingInfo: "永大电梯外呼板DD03625两块360元", price: "180" },
+            { sellingInfo: "永大电梯通讯板DD007644一套400元", price: "400" },
+            { sellingInfo: "默纳克电梯轿顶板MCTC-CTB-A一块99元", price: "99" },
+            { sellingInfo: "通力电梯显示板KM51410416G21一块246.4元", price: "246.4" },
+            { sellingInfo: "通力电梯圆形按钮51071091H03十个127元含运费7元", price: "12" },
+            { sellingInfo: "奥的斯电梯门电机PM61842D一个535元含税费25元", price: "510" },
+            { sellingInfo: "永大电梯主板DC011040一块3600元含程序费600元", price: "3000" },
+            { sellingInfo: "三菱电梯显示板P366715B000G02一块100元", price: "100" },
+            { sellingInfo: "三菱电梯模块驱动板P203777B000G01一块900元", price: "900" },
+            { sellingInfo: "永大电梯轿厢通讯板DD016861一块380.16元", price: "380.16" },
+            { sellingInfo: "蒂森尚途电梯显示板SM.04VS/Y两块200元", price: "100" },
+            { sellingInfo: "三菱电梯显示板P366716B000G02两块240元", price: "120" },
+            { sellingInfo: "三菱电梯应急电源板ZMEP-151B一块800.8元", price: "800.8" },
+            { sellingInfo: "三菱电梯外呼板P366721B000G12一块180元", price: "180" },
+            { sellingInfo: "奥的斯电梯地址板GCA23550D1两块82元", price: "41" },
+            { sellingInfo: "奥的斯电梯通讯板DBA26800J1一块237.6元", price: "237.6" },
+            { sellingInfo: "永大电梯轿厢通讯板板DD007644一块280元", price: "280" },
+            { sellingInfo: "通力电梯主机轴承MX14一套1300元", price: "1300" },
+            { sellingInfo: "巨人通力电梯外呼显示板AVD7S一块150元", price: "150" },
+            { sellingInfo: "永大电梯电源板SW36-3TAC REV05一块100元", price: "100" },
+            { sellingInfo: "日立电梯开关电源板KM-A501一块1050元含运费50元", price: "1000" },
+            { sellingInfo: "日立电梯继电器板UA2-IORB一块520元", price: "520" },
+            { sellingInfo: "日立电梯配件线路板VF3040A-SD一块160元", price: "160" },
+            { sellingInfo: "西威变频器操作服务器一块150元", price: "150" },
+            { sellingInfo: "三菱电梯按钮 LHB-055AG11一块75元", price: "75" },
+            { sellingInfo: "西威变频器模块83AC12IT1一块820元", price: "820" },
+            { sellingInfo: "巨人通力电梯变频器底座YTCPUB04-300一个3000元", price: "3000" },
+            { sellingInfo: "三菱电梯模块驱动板P203777B000G01/CM150DX-24S一块900元", price: "900" },
+            { sellingInfo: "蒂森尚途电梯外呼显示板SM.04VS/Y十块1200元", price: "120" },
+            { sellingInfo: "申菱门机盒NSFC01-01A一块492.8元", price: "492.8" },
+            { sellingInfo: "奥的斯电梯外呼显示板LMBS280BLP-V1.02三块420元", price: "140" },
+            { sellingInfo: "通力电梯安全回路板KM50006052G01 一块230元", price: "230" },
+            { sellingInfo: "通力电梯抱闸MX10一个900元含运费80元", price: "820" },
+            { sellingInfo: "三菱电梯驱动板KCR-650A一块1500元", price: "1500" },
+            { sellingInfo: "通力电梯轿顶板KM713710G11一块380元", price: "380" },
+            { sellingInfo: "默纳克电梯显示板MCTC-DCB-T070A一块420元", price: "420" },
+            { sellingInfo: "富士达电梯门电机MJ136-36F一个805元含运费60元", price: "745" },
+            { sellingInfo: "奥的斯电梯通讯板OMB4351AJF一块30元", price: "30" },
+            { sellingInfo: "通力电梯抱闸模块KM50022850G02一块1650元含税费49元，返50", price: "1100" },
+            { sellingInfo: "迅达电梯外呼显示板ID.NR.591892两块320元", price: "160" },
+            { sellingInfo: "迅达电梯控制柜电源盒HF150W-SDR-24B三块823.98元", price: "274.66" },
+            { sellingInfo: "永大电梯轿厢通讯板DD016861一块425元", price: "425" },
+            { sellingInfo: "永大电梯副板DC006481一块900元", price: "900" },
+            { sellingInfo: "日立电梯BX-SCL-C3一块65元", price: "65" },
+            { sellingInfo: "模块CM150E3U-12H一块180元", price: "180" },
+            { sellingInfo: "PM400DVA06三块1350元", price: "450" },
+            { sellingInfo: "通力电梯MX18抱闸一个1600元", price: "1600" },
+            { sellingInfo: "日立电梯显示板SCLC-V1.1一块36元", price: "36" },
+            { sellingInfo: "贝思特外呼显示板A3J10851一块190元", price: "190" },
+            { sellingInfo: "迅达电梯外呼59324304一个360元", price: "360" },
+            { sellingInfo: "星玛电梯控制柜拆件板SILF-100一块50元", price: "50" },
+            { sellingInfo: "通力电梯MX10抱闸一个827.82元", price: "827.82" },
+            { sellingInfo: "通力电梯MX10抱闸一个930元含80元运费", price: "850" },
+            { sellingInfo: "三菱电梯主板P203701B000G03一块450.56元", price: "450.56" },
+            { sellingInfo: "三菱电梯电源板VS15C-12一块190元", price: "190" },
+            { sellingInfo: "三菱电梯货梯显示板G203702B000G02一块199.76元", price: "199.76" },
+            { sellingInfo: "贝斯特电梯轿内显示板A3N11649一块230元", price: "230" },
+            { sellingInfo: "三菱电梯开关电源板Z59LX-109一块352元", price: "352" },
+            { sellingInfo: "康力电梯显示板KLL-DV20C一块108元", price: "108" },
+            { sellingInfo: "日立电梯显示板SCL-C3一块85元", price: "85" },
+            { sellingInfo: "通力电梯MX10抱闸三个2565元", price: "855" },
+            { sellingInfo: "永大电梯门机板DC007592一块680元", price: "680" },
+            { sellingInfo: "星玛电梯驱动板IPM-RLA两块250元", price: "125" },
+            { sellingInfo: "康力电梯显示板KLL-DV20C一块140元返现32元", price: "108" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N11717一块190元", price: "190" },
+            { sellingInfo: "东芝电梯主机编码器TS5216N2503一个636.8元", price: "636.8" },
+            { sellingInfo: "通力电梯轿顶板KM713710G11一块380元", price: "380" },
+            { sellingInfo: "三菱电梯轿厢显示板LHD-1040C一块700元", price: "700" },
+            { sellingInfo: "三菱电梯报站板P254700B000G03一块1500元", price: "1500" },
+            { sellingInfo: "三菱电梯外呼显示板LHH-1200CGS24一块380元", price: "380" },
+            { sellingInfo: "三菱电梯扩展板LHS-1032B一块800元", price: "800" },
+            { sellingInfo: "通力电梯外呼显示板A3J16426-A3一块39.6元", price: "39.6" },
+            { sellingInfo: "默纳克电梯外呼显示板MCTC-HCB-A一块65元", price: "65" },
+            { sellingInfo: "康力电梯轿厢通讯板KLL-CCU-401C一块449.68元补差价38元", price: "487.68" },
+            { sellingInfo: "康力电梯指令板KLL-ICU-V10A一块61.6元", price: "61.6" },
+            { sellingInfo: "展鹏VVVF门机控制器一个417.4元", price: "417.4" },
+            { sellingInfo: "默纳克电梯通讯板MCTC-CTB-A两块320元", price: "160" },
+            { sellingInfo: "日立电梯外呼显示板UA2-HMDB一块130元", price: "130" },
+            { sellingInfo: "迅达电梯刹车盘59606274一个1300元", price: "1300" },
+            { sellingInfo: "奥的斯电梯一体机主板ALMCB V3.2一块800元", price: "800" },
+            { sellingInfo: "三菱电梯接口板ZKCA-173A一块1600元", price: "1600" },
+            { sellingInfo: "三菱电梯接口板ZKCA-173A一块1600元", price: "1600" },
+            { sellingInfo: "三菱电梯开关电源Z59LX-109一块352元", price: "352" },
+            { sellingInfo: "贝斯特电梯轿内显示板A3N11649一块230元", price: "230" },
+            { sellingInfo: "康力电梯显示板KLL-DV20C一块108元", price: "108" },
+            { sellingInfo: "日立电梯显示板SCL-C3一块85元", price: "85" },
+            { sellingInfo: "通力电梯MX10抱闸三个2565元", price: "855" },
+            { sellingInfo: "永大电梯门机板DC007592一块680元", price: "680" },
+            { sellingInfo: "星玛电梯驱动板IPM-RLA两块250元", price: "125" },
+            { sellingInfo: "康力电梯显示板KLL-DV20C一块140元返现32元", price: "108" },
+            { sellingInfo: "贝斯特电梯外呼显示板A3N11717一块190元", price: "190" },
+            { sellingInfo: "东芝电梯主机编码器TS5216N2503一个636.8元", price: "636.8" },
+            { sellingInfo: "通力电梯轿顶板KM713710G11一块380元", price: "380" },
+            { sellingInfo: "三菱电梯轿厢显示板LHD-1040C一块700元", price: "700" },
+            { sellingInfo: "三菱电梯报站板P254700B000G03一块1500元", price: "1500" },
+            { sellingInfo: "三菱电梯外呼显示板LHH-1200CGS24一块380元", price: "380" },
+            { sellingInfo: "三菱电梯扩展板LHS-1032B一块800元", price: "800" },
+            { sellingInfo: "通力电梯外呼显示板A3J16426-A3一块39.6元", price: "39.6" },
+            { sellingInfo: "默纳克电梯外呼显示板MCTC-HCB-A一块65元", price: "65" },
+            { sellingInfo: "康力电梯轿厢通讯板KLL-CCU-401C一块449.68元补差价38元", price: "487.68" },
+            { sellingInfo: "康力电梯指令板KLL-ICU-V10A一块61.6元", price: "61.6" },
+            { sellingInfo: "展鹏VVVF门机控制器一个417.4元", price: "417.4" },
+            { sellingInfo: "默纳克电梯通讯板MCTC-CTB-A两块320元", price: "160" },
+            { sellingInfo: "日立电梯外呼显示板UA2-HMDB一块130元", price: "130" },
+            { sellingInfo: "迅达电梯刹车盘59606274一个1300元", price: "1300" },
+            { sellingInfo: "奥的斯电梯一体机主板ALMCB V3.2一块800元", price: "800" },
+            { sellingInfo: "三菱电梯接口板ZKCA-173A一块1600元", price: "1600" },
+            { sellingInfo: "三菱电梯接口板ZKCA-173A一块1600元", price: "1600" },
+            { sellingInfo: "三菱电梯开关电源Z59LX-109一块352元", price: "352" }
+        ];
+
+        // 获取DOM元素
+        const searchInput = document.getElementById('searchInput');
+        const dropdown = document.getElementById('dropdown');
+        const resultSection = document.getElementById('resultSection');
+
+        // 当前选中的下拉项索引
+        let selectedIndex = -1;
+
+        // 输入事件处理
+        searchInput.addEventListener('input', function() {
+            const query = this.value.trim();
+            
+            if (query.length === 0) {
+                dropdown.style.display = 'none';
+                resultSection.innerHTML = '<div class="no-result">请在上方输入售卖信息的前几个字进行查询</div>';
+                return;
+            }
+            
+            // 过滤匹配的数据
+            const filteredData = sellingData.filter(item => 
+                item.sellingInfo.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            // 显示下拉框
+            showDropdown(filteredData);
+        });
+
+        // 显示下拉选项
+        function showDropdown(data) {
+            dropdown.innerHTML = '';
+            
+            if (data.length === 0) {
+                dropdown.style.display = 'none';
+                resultSection.innerHTML = '<div class="no-result">未找到匹配的售卖信息</div>';
+                return;
+            }
+            
+            // 限制显示数量
+            const displayData = data.slice(0, 15);
+            
+            // 创建下拉选项
+            displayData.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'dropdown-item';
+                div.textContent = item.sellingInfo;
+                div.dataset.index = index;
+                
+                div.addEventListener('click', function() {
+                    selectItem(item);
+                });
+                
+                dropdown.appendChild(div);
+            });
+            
+            // 如果结果超过15条，显示提示
+            if (data.length > 15) {
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'dropdown-item';
+                infoDiv.style.fontStyle = 'italic';
+                infoDiv.style.color = '#7f8c8d';
+                infoDiv.textContent = `... 还有 ${data.length - 15} 条结果，请继续输入以精确搜索`;
+                dropdown.appendChild(infoDiv);
+            }
+            
+            dropdown.style.display = 'block';
+            selectedIndex = -1;
+        }
+
+        // 选择下拉项
+        function selectItem(item) {
+            searchInput.value = item.sellingInfo;
+            dropdown.style.display = 'none';
+            showResult(item);
+        }
+
+        // 显示结果
+        function showResult(item) {
+            resultSection.innerHTML = `
+                <div class="result-item">
+                    <div class="selling-info">${item.sellingInfo}</div>
+                    <div class="price">单价: ${item.price}元</div>
+                </div>
+            `;
+        }
+
+        // 键盘事件处理
+        searchInput.addEventListener('keydown', function(e) {
+            const items = dropdown.querySelectorAll('.dropdown-item');
+            
+            if (items.length === 0) return;
+            
+            // 向下键
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex + 1) % items.length;
+                updateDropdownSelection(items);
+            }
+            // 向上键
+            else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+                updateDropdownSelection(items);
+            }
+            // 回车键
+            else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (selectedIndex >= 0) {
+                    const selectedText = items[selectedIndex].textContent;
+                    const selectedData = sellingData.find(item => 
+                        item.sellingInfo === selectedText
+                    );
+                    if (selectedData) {
+                        selectItem(selectedData);
+                    }
+                }
+            }
+        });
+
+        // 更新下拉选项的选中状态
+        function updateDropdownSelection(items) {
+            items.forEach((item, index) => {
+                if (index === selectedIndex) {
+                    item.classList.add('active');
+                    // 滚动到可见区域
+                    item.scrollIntoView({ block: 'nearest' });
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // 点击页面其他区域时关闭下拉框
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        // 初始化时聚焦搜索框
+        searchInput.focus();
+    </script>
+</body>
+</html>
